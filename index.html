@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КРИПТО-СФЕРА | 504 грани | 5 USDT</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: radial-gradient(circle at 20% 30%, #0a0a0a, #000000);
+            color: #0f0;
+            padding: 20px;
+        }
+        @keyframes pulse {
+            0%,100% { text-shadow: 0 0 5px #0f0; }
+            50% { text-shadow: 0 0 20px #0f0; }
+        }
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+            margin-bottom: 10px;
+        }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            background: rgba(0,255,0,0.1);
+            border: 1px solid #0f0;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-value { font-size: 1.8rem; font-weight: bold; }
+        .grid-container {
+            background: rgba(0,0,0,0.5);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #0f0;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .faces-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 80px));
+            gap: 8px;
+            justify-content: center;
+        }
+        .face-card {
+            aspect-ratio: 1/1;
+            background: rgba(0,30,0,0.8);
+            border: 1px solid #0f0;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.2s;
+            padding: 5px;
+        }
+        .face-card:hover:not(.sold) {
+            background: rgba(0,255,0,0.3);
+            transform: scale(1.05);
+        }
+        .face-card.sold {
+            background: rgba(0,50,0,0.9);
+            border-color: #ff6600;
+            cursor: default;
+        }
+        .face-number { font-weight: bold; font-size: 0.8rem; }
+        .face-price { font-size: 0.6rem; color: #ff0; }
+        .sold-badge { font-size: 0.5rem; color: #ff6600; margin-top: 4px; }
+        .buy-panel {
+            background: rgba(0,0,0,0.85);
+            border: 2px solid #0f0;
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .telegram-btn {
+            display: inline-block;
+            background: #0088cc;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        .owners-list {
+            margin-top: 30px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid #0f0;
+            border-radius: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .owners-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+        }
+        .owners-table th, .owners-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #2a2a2a;
+        }
+        .owners-table th { color: #ff0; background: #0a0a0a; position: sticky; top: 0; }
+        .footer { text-align: center; margin-top: 30px; font-size: 0.7rem; opacity: 0.7; }
+        @media (max-width: 700px) {
+            .faces-grid { grid-template-columns: repeat(auto-fill, minmax(55px, 60px)); }
+            h1 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div style="max-width: 1400px; margin: 0 auto;">
+    <h1>🔷 КРИПТО-СФЕРА 🔷<br><span style="font-size: 1rem;">504 грани · 5 USDT (TON)</span></h1>
+    <div class="stats">
+        <div class="stat-card"><div class="stat-label">Всего</div><div class="stat-value" id="totalFaces">504</div></div>
+        <div class="stat-card"><div class="stat-label">Продано</div><div class="stat-value" id="soldCount">0</div></div>
+        <div class="stat-card"><div class="stat-label">Заработано</div><div class="stat-value" id="totalEarned">0</div></div>
+    </div>
+
+    <div class="grid-container">
+        <div class="faces-grid" id="facesGrid"></div>
+    </div>
+
+    <div class="buy-panel" id="buyPanel">
+        <h3>🎟️ КУПИТЬ ГРАНЬ — 5 USDT</h3>
+        <div id="selectedInfo" style="margin: 15px 0; color: #ff0;">Нажмите на любую свободную грань</div>
+        <a id="telegramLink" href="#" target="_blank" class="telegram-btn">📱 ПЕРЕЙТИ В TELEGRAM БОТА ДЛЯ ОПЛАТЫ</a>
+        <p style="margin-top: 15px; font-size: 0.7rem;">🤖 Бот автоматически проверит оплату и выдаст вам грань. Никакого общения с админом.</p>
+    </div>
+
+    <div class="owners-list">
+        <table class="owners-table">
+            <thead><tr><th>№</th><th>Владелец</th><th>Дата</th></tr></thead>
+            <tbody id="ownersTableBody"><tr><td colspan="3" style="text-align:center;">Загрузка...</td></tr>
+        </table>
+    </div>
+    <div class="footer">
+        💰 Кошелёк: <strong>UQBfJnAtUHg7mSRnrgUkzwnxhbChOhrIDnW8t1vi4gtk5Pzk</strong><br>
+        Оплата только через Telegram бота с уникальным комментарием.<br>
+        <span id="apiStatus">🔄 Подключение к серверу...</span>
+    </div>
+</div>
+
+<script>
+    const TOTAL_FACES = 504;
+    const PRICE_USDT = 5;
+    const BOT_USERNAME = "CryptoSphere_of_TechnoSwey_bot";
+    const API_URL = "http://nl7.bothost.ru";
+    
+    let facesData = [];
+    let currentSelected = null;
+    
+    async function loadData() {
+        try {
+            const response = await fetch(`${API_URL}/api/faces`);
+            if (response.ok) {
+                facesData = await response.json();
+                document.getElementById("apiStatus").innerHTML = "✅ Соединение с сервером активно";
+                document.getElementById("apiStatus").style.color = "#0f0";
+            } else {
+                throw new Error("API не отвечает");
+            }
+        } catch(e) {
+            console.log("Ошибка загрузки:", e);
+            document.getElementById("apiStatus").innerHTML = "⚠️ Ожидание запуска бота... Обновите через минуту";
+            document.getElementById("apiStatus").style.color = "#ff0";
+            if(facesData.length === 0) {
+                for(let i=0; i<TOTAL_FACES; i++) {
+                    facesData.push({number: i+1, sold: false, owner: "", date: ""});
+                }
+            }
+        }
+        updateUI();
+    }
+    
+    function updateUI() {
+        if(!facesData.length) return;
+        const sold = facesData.filter(f => f.sold).length;
+        document.getElementById("soldCount").innerText = sold;
+        document.getElementById("totalEarned").innerText = (sold * PRICE_USDT) + " USDT";
+        document.getElementById("totalFaces").innerText = TOTAL_FACES;
+        
+        const tbody = document.getElementById("ownersTableBody");
+        const soldFaces = facesData.filter(f => f.sold);
+        if(soldFaces.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Нет продаж. Будьте первым!</td></tr>';
+        } else {
+            tbody.innerHTML = soldFaces.map(f => `
+                <tr>
+                    <td>#${f.number}</td>
+                    <td>${f.owner.substring(0, 20)}</td>
+                    <td>${f.date || "—"}</td>
+                </tr>
+            `).join('');
+        }
+        
+        const grid = document.getElementById("facesGrid");
+        grid.innerHTML = facesData.map(face => `
+            <div class="face-card ${face.sold ? 'sold' : ''}" onclick="${face.sold ? '' : `selectFace(${face.number})`}">
+                <div class="face-number">#${face.number}</div>
+                <div class="face-price">${PRICE_USDT} USDT</div>
+                ${face.sold ? `<div class="sold-badge">${face.owner.substring(0,10)}</div>` : '<div class="sold-badge" style="color:#0f0;">🔓</div>'}
+            </div>
+        `).join('');
+    }
+    
+    function selectFace(number) {
+        const face = facesData.find(f => f.number === number);
+        if(face.sold) {
+            alert("❌ Уже продано!");
+            return;
+        }
+        currentSelected = number;
+        document.getElementById("selectedInfo").innerHTML = `✅ ВЫБРАНА ГРАНЬ #${number}<br>Цена: ${PRICE_USDT} USDT`;
+        const link = document.getElementById("telegramLink");
+        link.href = `https://t.me/${BOT_USERNAME}?start=buy_${number}`;
+        link.style.display = "inline-block";
+    }
+    
+    loadData();
+    setInterval(loadData, 10000);
+    window.selectFace = selectFace;
+</script>
+</body>
+</html>
